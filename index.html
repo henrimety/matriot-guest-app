@@ -469,7 +469,7 @@ function stayHTML(){
  const b=store.booking;
  let out=`<header class="shead"><div class="wordmark">Matriot</div><button class="iconbtn" data-act="bell" aria-label="Your messages">${ICONS.bell}</button></header>
  <p class="eyebrow">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
- <h1 class="h">${greet()}, Henry</h1>`;
+ <h1 class="h">${greet()}</h1>`;
  if(!b){
   return out+`<div class="card empty" style="margin-top:22px"><span class="esvg">${sprig}</span>
    <h3>Nothing on the books</h3><p>When a stay is ahead of you, it lives here — key, requests, and all.</p>
@@ -562,8 +562,8 @@ function trackerHTML(o){const st=orderStatus(o);const steps=['placed','kitchen',
 function accountHTML(){
  const b=store.booking;
  return `<header class="shead"><div class="wordmark">Account</div><span class="iconbtn" style="cursor:default">${ICONS.info}</span></header>
- <div class="card prof" style="margin-top:8px"><span class="avatar">HE</span>
-  <div><h3>Henry Emetulu</h3><span class="pt"><span class="chip-dot"></span>Matriot Circle · Fern</span><p class="pm">Member since 2024 · Riverside house</p></div></div>
+ <div class="card prof" style="margin-top:8px"><span class="avatar">M</span>
+  <div><h3>Matriot Circle</h3><span class="pt"><span class="chip-dot"></span>Fern member</span><p class="pm">Riverside house · Member since 2024</p></div></div>
  <p class="seclab">Stays</p>
  <div class="card">${b?`<div class="row"><span class="rl">${room(b.roomId).name}<small>${fmt(b.checkIn)} – ${fmt(b.checkOut)} · ${b.code}</small></span><span class="rs">${b.checkedIn?'Checked in':'Confirmed'}</span></div>`
   :`<div class="row"><span class="rl" style="color:var(--muted)">No stays yet — your next one starts in Explore.</span></div>`}</div>
@@ -640,7 +640,7 @@ function openCheckin(){const b=store.booking;const r=room(b.roomId);
   <div id="ci-1">
    <p class="sh" style="margin-top:16px">Arrival details</p>
    <div class="card" style="margin:12px 0 16px">
-    <div class="row"><span class="rl">Guest<small>Henry Emetulu</small></span><span class="rs">Verified</span></div>
+    <div class="row"><span class="rl">Guest<small>Matriot Circle · Fern member</small></span><span class="rs">Verified</span></div>
     <div class="row"><span class="rl">Arrives<small>${fmtLong(b.checkIn)} · from 3 PM</small></span><span class="rs">${b.code}</span></div>
     <div class="row"><span class="rl">Room<small>${r.name} · floor ${r.floor.split(' ')[1]||'4'}</small></span><span class="rs">$${r.rate}/nt</span></div>
    </div>
