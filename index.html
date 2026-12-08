@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <style>
 /* ============ TOKENS ============ */
 :root{
@@ -493,6 +493,7 @@ function code(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='SAV-';for(let i
 function cartCount(){let n=0;cart.forEach(q=>n+=q);return n;}
 function cartTotal(){let t=0;cart.forEach((q,id)=>t+=item(id).p*q);return t;}
 function wxText(c){if(c===0)return'Clear sky';if(c<=2)return'Partly clear';if(c===3)return'Overcast';if(c<=48)return'Fog';if(c<=57)return'Drizzle';if(c<=67||c<=82)return c>=80?'Rain showers':'Rain';if(c<=77)return'Snow';return'Thunderstorms';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 /* ================= TOAST ================= */
 let toastT=null;
@@ -522,7 +523,7 @@ function tabbarHTML(){return `
 
 function heroHTML(){
  const wx=WX?`<span class="wchip"><span class="dot"></span>${WX.temp}° · ${WX.txt}</span>`:'';
- return `<div class="hero"><img src="${HERO_IMG}" alt="Marriott Savannah Riverfront at dusk" onerror="this.remove()">
+ return `<div class="hero"><img src="${HERO_IMG}" alt="Marriott Savannah Riverfront at dusk">
   <div class="scrim"></div>${wx}
   <div class="hero-tx"><p class="hero-eyebrow">${new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}</p>
    <p class="hero-mark">${greet()}</p><p class="hero-sub">Marriott · Savannah Riverfront</p></div></div>`;
@@ -573,7 +574,7 @@ function orderRowHTML(o){const st=orderStatus(o);
  return `<div class="row"><span class="rl">${o.items.map(i=>i.n).join(', ')}<small>${o.dest} · ${o.slotLabel}</small></span>
  <span class="rs"><span class="dot ${st==='delivered'?'done':'received'}"></span>${OSTAT[st]}</span></div>`;}
 function reqRowHTML(r){const st=reqStatus(r);
- return `<div class="row" data-req="${r.id}"><span class="rl">${r.label}<small>${r.sub||''}</small></span>
+ return `<div class="row" data-req="${r.id}"><span class="rl">${esc(r.label)}<small>${esc(r.sub||'')}</small></span>
  <span class="rs"><span class="dot ${st}"></span>${RSTAT[st]}</span></div>`;}
 
 function exploreHTML(){
@@ -582,7 +583,7 @@ function exploreHTML(){
  <p class="sub">Real room types and December rates. Every stay includes THANN amenities and Bonvoy points.</p>
  <section style="margin-top:18px">${ROOMS.map(r=>`
   <article class="card room">
-   <div class="photo"><div class="motif">${MOTIFS[r.motif]}</div><img src="${r.img}" alt="${r.name}" loading="lazy" onerror="this.remove()">${r.tag?`<span class="tag ptag">${r.tag}</span>`:''}</div>
+   <div class="photo"><div class="motif">${MOTIFS[r.motif]}</div><img src="${r.img}" alt="${r.name}" loading="lazy">${r.tag?`<span class="tag ptag">${r.tag}</span>`:''}</div>
    <div class="room-b">
     <div class="room-t"><h3>${r.name}</h3></div>
     <p class="room-meta">${r.sqft} sq ft · ${r.floor} · Sleeps ${r.sleeps}</p>
@@ -592,7 +593,7 @@ function exploreHTML(){
      <button class="btn btn-p btn-s" data-act="reserve" data-arg="${r.id}">Reserve</button></div>
    </div></article>`).join('')}
   <article class="card scard">
-   <div class="photo"><div class="motif">${MOTIFS.loft}</div><img src="${SUITE.img}" alt="Executive Suite" loading="lazy" onerror="this.remove()"><span class="tag ptag">Suites</span></div>
+   <div class="photo"><div class="motif">${MOTIFS.loft}</div><img src="${SUITE.img}" alt="Executive Suite" loading="lazy"><span class="tag ptag">Suites</span></div>
    <div class="srow"><div style="min-width:0;flex:1"><h3>${SUITE.name}</h3><p>${SUITE.sqft} sq ft · atrium &amp; river views · king, living &amp; dining for ${SUITE.sleeps}</p>
     <p style="margin-top:6px;color:var(--brass);font-weight:600;font-size:12.5px">Suite rates are quoted by the house for your dates</p></div>
     <button class="btn btn-g btn-s" data-act="ask-suite">Ask the concierge</button></div>
@@ -654,7 +655,7 @@ function chatHTML(){
  const msgs=store.chat;
  const html=msgs.map(m=> m.t==='__typing__'
   ? `<div class="msg cc"><span class="m-av">${ICONS.chat}</span><span class="m-bub"><span class="typing"><i></i><i></i><i></i></span></span></div>`
-  : `<div class="msg ${m.w}">${m.w==='cc'?`<span class="m-av">${ICONS.chat}</span>`:''}<span class="m-bub">${m.t}</span></div>`).join('');
+  : `<div class="msg ${m.w}">${m.w==='cc'?`<span class="m-av">${ICONS.chat}</span>`:''}<span class="m-bub">${esc(m.t)}</span></div>`).join('');
  const last=msgs[msgs.length-1];
  const qr=(last&&last.w==='cc'&&last.qr)?`<div class="qrrow">${last.qr.map(q=>`<button class="qr" data-act="qr" data-arg="${q}">${q}</button>`).join('')}</div>`:'';
  const seed=msgs.length?'':`<p class="chat-empty">The house concierge is here.<br>Ask for anything — towels, the spa, suite rates, the weather.</p>`;
@@ -674,7 +675,7 @@ function chatRender(){const el=$('#chat-scroll');if(!el)return;
  let html=(msgs.length?'':'<p class="chat-empty">The house concierge is here.<br>Ask for anything — towels, the spa, suite rates, the weather.</p>');
  html+=msgs.map(m=> m.t==='__typing__'
   ? `<div class="msg cc"><span class="m-av">${ICONS.chat}</span><span class="m-bub"><span class="typing"><i></i><i></i><i></i></span></span></div>`
-  : `<div class="msg ${m.w}">${m.w==='cc'?`<span class="m-av">${ICONS.chat}</span>`:''}<span class="m-bub">${m.t}</span></div>`).join('');
+  : `<div class="msg ${m.w}">${m.w==='cc'?`<span class="m-av">${ICONS.chat}</span>`:''}<span class="m-bub">${esc(m.t)}</span></div>`).join('');
  const last=msgs[msgs.length-1];
  if(last&&last.w==='cc'&&last.qr)html+=`<div class="qrrow">${last.qr.map(q=>`<button class="qr" data-act="qr" data-arg="${q}">${q}</button>`).join('')}</div>`;
  el.innerHTML=html;el.scrollTop=el.scrollHeight;}
@@ -1006,6 +1007,8 @@ $('#sb-icons').innerHTML=`<svg width="17" height="12" viewBox="0 0 17 12" fill="
 clock();setInterval(clock,30000);
 render();setInterval(tick,1000);
 fetchWeather();
+/* if a remote photo fails to load, hide it so the fallback motif shows (no inline handlers) */
+document.addEventListener('error',e=>{if(e.target&&e.target.tagName==='IMG')e.target.remove();},true);
 </script>
 </body>
 </html>
